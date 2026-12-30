@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Gabo Launcher</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="scroll">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">G</div>
+      <span>Gabo <b>Launcher</b></span>
+    </div>
+    <button id="btn-settings" class="icon-btn" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7 7 0 0 0-1.7-1l-.4-2.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.5L4.6 11a7.5 7.5 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.5z"/></svg>
+    </button>
+  </header>
+
+  <section class="meta">
+    <div class="meta-l">
+      <span class="moon">🌙</span>
+      <div><div class="big">11°</div><div class="muted">Guanajuato</div></div>
+    </div>
+    <div class="meta-r">
+      <div class="big" id="clock">00:00</div>
+      <div class="muted" id="date">—</div>
+    </div>
+  </section>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#8ea2cc" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <span>Buscar apps, canales, radio…</span>
+  </div>
+
+  <div class="now">
+    <div class="now-l">
+      <span class="note">♪</span>
+      <div class="now-txt">
+        <div class="now-title">Los 40 México — en vivo</div>
+        <div class="muted">Radio reproduciendo</div>
+      </div>
+    </div>
+    <div class="now-r">
+      <button class="rbtn" aria-label="Pausar">❚❚</button>
+      <button class="rbtn" aria-label="Detener">■</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-title">Tu pantalla.<br><b>Más posibilidades.</b></div>
+    <div class="muted hero-sub">Temas, apps y entretenimiento en un solo lugar.</div>
+  </div>
+
+  <div class="row-head"><span>Categorías</span><span class="link">Ver todo</span></div>
+  <div class="cats">
+    <button class="cat c-iptv"  data-cat="iptv"><span class="cat-ic">📺</span><span class="cat-n">IPTV / TV</span></button>
+    <button class="cat c-media" data-cat="media"><span class="cat-ic">▶</span><span class="cat-n">Media Player</span></button>
+    <button class="cat c-radio" data-cat="radio"><span class="cat-ic">📻</span><span class="cat-n">Radio MX</span></button>
+    <button class="cat c-redes" data-cat="redes"><span class="cat-ic">👥</span><span class="cat-n">Redes</span></button>
+  </div>
+
+  <div class="row-head"><span>Mis apps</span><span class="link" id="count"></span></div>
+  <div class="apps" id="apps"></div>
+
+</div>
+
+<nav class="bottom">
+  <button class="nav on"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><small>Inicio</small></button>
+  <button class="nav"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><small>Apps</small></button>
+  <button class="nav"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg><small>Tienda</small></button>
+  <button class="nav" id="nav-settings"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7 7 0 0 0-1.7-1l-.4-2.5h-4l-.4 2.5a7 7 0 0 0-1.7 1l-2.4-1-2 3.5L4.6 11a7.5 7.5 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.5z"/></svg><small>Ajustes</small></button>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
