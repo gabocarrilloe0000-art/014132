@@ -8,7 +8,7 @@
 :root{--accent:#22d3ee;--accent2:#7c5cff;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.08);--muted:#9fb0d6;--text:#eaf0ff;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100vh;padding-bottom:76px;color:var(--text);font-family:'Segoe UI',system-ui,Roboto,sans-serif;background:#070a14;-webkit-user-select:none;user-select:none}
+body{margin:0;min-height:100vh;padding-top:max(env(safe-area-inset-top,0px),34px);padding-bottom:76px;color:var(--text);font-family:'Segoe UI',system-ui,Roboto,sans-serif;background:#070a14;-webkit-user-select:none;user-select:none}
 button{font-family:inherit;color:inherit;border:none;background:none;cursor:pointer}
 input{font-family:inherit}
 .muted{color:var(--muted);font-size:12px}
@@ -145,7 +145,7 @@ window.addEventListener("error", function (e) {
   }
   function markNav(){ var b=document.querySelectorAll("#nav .navbtn"); for(var i=0;i<b.length;i++){ var n=b[i].getAttribute("data-nav"); var on=(n===view)||(view==="module"&&n==="home")||(view==="picker"&&n==="apps"); if(on) b[i].classList.add("on"); else b[i].classList.remove("on"); } }
   function htmlHome(){
-    var c='<header class="top"><div class="brand"><div class="logo">G</div><span>Gabo <b>Launcher</b> <small style="font-size:10px;color:#5a6b8c;font-weight:400">v2</small></span></div><button class="icon-btn" data-action="nav" data-nav="custom">&#9881;</button></header>';
+    var c='<header class="top"><div class="brand"><div class="logo">G</div><span>Gabo <b>Launcher</b> <small style="font-size:10px;color:#5a6b8c;font-weight:400">v3</small></span></div><button class="icon-btn" data-action="nav" data-nav="custom">&#9881;</button></header>';
     c+='<section class="meta"><div class="meta-l"><span class="moon">&#127769;</span><div><div class="big">11&#176;</div><div class="muted">Guanajuato</div></div></div><div class="meta-r"><div class="big" id="clock">--:--</div><div class="muted" id="date">-</div></div></section>';
     c+='<button class="search" data-action="nav" data-nav="apps"><span>&#128269; Buscar apps...</span></button>';
     c+='<div class="row-head"><span>Modulos</span></div><div class="mods">';
