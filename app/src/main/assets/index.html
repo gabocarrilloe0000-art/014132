@@ -8,7 +8,9 @@
 </head>
 <body class="bg-aurora">
 
-<main id="content" class="content"></main>
+<main id="content" class="content">
+  <div style="color:#8aa0cc;padding:28px;font-size:14px">Cargando&#8230;</div>
+</main>
 
 <nav class="bottom" id="nav">
   <button class="navbtn" data-action="nav" data-nav="home">
@@ -29,6 +31,13 @@
   </button>
 </nav>
 
+<script>
+window.addEventListener("error", function (e) {
+  var c = document.getElementById("content");
+  if (c) c.innerHTML = '<pre style="color:#ff8a8a;padding:18px;white-space:pre-wrap;font-size:12px;line-height:1.6">Error:\n'
+    + ((e && e.message) || e) + '\n' + ((e && e.filename) || '') + ' : linea ' + ((e && e.lineno) || '') + '</pre>';
+});
+</script>
 <script src="app.js"></script>
 </body>
 </html>
