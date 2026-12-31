@@ -47,7 +47,7 @@ body.bg-espacio{background-color:#060912;background-image:radial-gradient(40% 30
 .apps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px;padding:12px 18px 0}
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
 .app .ic{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#fff}
-img.ic{object-fit:cover;background:transparent}
+img.ic,img.mini{object-fit:cover;background:transparent}
 .app .nm{font-size:11px;color:#c3cfeb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:66px;text-align:center}
 .app .rm{position:absolute;top:-4px;right:8px;width:22px;height:22px;border-radius:50%;background:#e11d48;color:#fff;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2}
 .empty{text-align:center;color:var(--muted);padding:40px 24px;font-size:14px;line-height:1.7}
@@ -134,8 +134,9 @@ window.addEventListener("error", function (e) {
   function initial(label){ var p=label.trim().split(/\s+/); var a=(p[0]&&p[0][0])?p[0][0]:"?"; var b=(p[1]&&p[1][0])?p[1][0]:""; return (a+b).toUpperCase(); }
   function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   function iconHtml(a){ if(ICONS[a.pkg]) return '<img class="ic" src="'+ICONS[a.pkg]+'" alt="">'; return '<span class="ic ph" data-ic="'+esc(a.pkg)+'" style="background:'+colorFor(a.label)+'">'+esc(initial(a.label))+'</span>'; }
-  function swapIcon(el,uri){ var img=document.createElement('img'); img.className='ic'; img.src=uri; if(el.parentNode) el.parentNode.replaceChild(img,el); }
-  function loadIcons(){ if(!(A&&A.getIcon)) return; var phs=document.querySelectorAll('.ic.ph[data-ic]'); var i=0; function step(){ var end=Math.min(i+10,phs.length); for(;i<end;i++){ var el=phs[i]; if(!el||!el.parentNode) continue; var pkg=el.getAttribute('data-ic'); if(ICONS[pkg]){ swapIcon(el,ICONS[pkg]); continue; } try{ var uri=A.getIcon(pkg); if(uri){ ICONS[pkg]=uri; swapIcon(el,uri); } }catch(e){} } if(i<phs.length) setTimeout(step,16); } step(); }
+  function swapIcon(el,uri){ var img=document.createElement('img'); img.className=(el.className.indexOf('mini')>=0)?'mini':'ic'; img.src=uri; if(el.parentNode) el.parentNode.replaceChild(img,el); }
+  function iconMini(a){ if(ICONS[a.pkg]) return '<img class="mini" src="'+ICONS[a.pkg]+'" alt="">'; return '<span class="mini ph" data-ic="'+esc(a.pkg)+'" style="background:'+colorFor(a.label)+'">'+esc(initial(a.label))+'</span>'; }
+  function loadIcons(){ if(!(A&&A.getIcon)) return; var phs=document.querySelectorAll('.ph[data-ic]'); var i=0; function step(){ var end=Math.min(i+10,phs.length); for(;i<end;i++){ var el=phs[i]; if(!el||!el.parentNode) continue; var pkg=el.getAttribute('data-ic'); if(ICONS[pkg]){ swapIcon(el,ICONS[pkg]); continue; } try{ var uri=A.getIcon(pkg); if(uri){ ICONS[pkg]=uri; swapIcon(el,uri); } }catch(e){} } if(i<phs.length) setTimeout(step,16); } step(); }
   function appTile(a){ return '<button class="app" data-action="launch" data-pkg="'+esc(a.pkg)+'">'+iconHtml(a)+'<span class="nm">'+esc(a.label)+'</span></button>'; }
   function tick(){ var c=document.getElementById("clock"),d=document.getElementById("date"); if(!c) return; var n=new Date(); var hh=("0"+n.getHours()).slice(-2),mm=("0"+n.getMinutes()).slice(-2); var di=["Dom","Lun","Mar","Mie","Jue","Vie","Sab"],me=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"]; c.textContent=hh+":"+mm; if(d) d.textContent=di[n.getDay()]+", "+n.getDate()+" "+me[n.getMonth()]; }
   function render(){
@@ -149,12 +150,12 @@ window.addEventListener("error", function (e) {
   }
   function markNav(){ var b=document.querySelectorAll("#nav .navbtn"); for(var i=0;i<b.length;i++){ var n=b[i].getAttribute("data-nav"); var on=(n===view)||(view==="module"&&n==="home")||(view==="picker"&&n==="apps"); if(on) b[i].classList.add("on"); else b[i].classList.remove("on"); } }
   function htmlHome(){
-    var c='<header class="top"><div class="brand"><div class="logo">G</div><span>Gabo <b>Launcher</b> <small style="font-size:10px;color:#5a6b8c;font-weight:400">v4</small></span></div><button class="icon-btn" data-action="nav" data-nav="custom">&#9881;</button></header>';
+    var c='<header class="top"><div class="brand"><div class="logo">G</div><span>Gabo <b>Launcher</b> <small style="font-size:10px;color:#5a6b8c;font-weight:400">v5</small></span></div><button class="icon-btn" data-action="nav" data-nav="custom">&#9881;</button></header>';
     c+='<section class="meta"><div class="meta-l"><span class="moon">&#127769;</span><div><div class="big">11&#176;</div><div class="muted">Guanajuato</div></div></div><div class="meta-r"><div class="big" id="clock">--:--</div><div class="muted" id="date">-</div></div></section>';
     c+='<button class="search" data-action="nav" data-nav="apps"><span>&#128269; Buscar apps...</span></button>';
     c+='<div class="row-head"><span>Modulos</span></div><div class="mods">';
     state.modules.forEach(function(m){
-      var pv=m.apps.slice(0,4).map(function(p){ var a=byPkg(p); return '<span class="mini" style="background:'+(a?colorFor(a.label):"#2a3550")+'">'+(a?esc(initial(a.label)):"")+'</span>'; }).join("");
+      var pv=m.apps.slice(0,4).map(function(p){ var a=byPkg(p); if(!a) return '<span class="mini" style="background:#2a3550"></span>'; return iconMini(a); }).join("");
       c+='<button class="mod" data-action="open-module" data-mod="'+m.id+'"><div class="mod-top"><span class="mod-name">'+esc(m.name)+'</span><span class="mod-count">'+m.apps.length+'</span></div><div class="mod-prev">'+pv+'</div></button>';
     });
     c+='<button class="mod mod-new" data-action="new-module"><span class="plus">+</span><span>Nuevo modulo</span></button></div>';
