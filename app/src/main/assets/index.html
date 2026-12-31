@@ -47,6 +47,7 @@ body.bg-espacio{background-color:#060912;background-image:radial-gradient(40% 30
 .apps-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px;padding:12px 18px 0}
 .app{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
 .app .ic{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#fff}
+img.ic{object-fit:cover;background:transparent}
 .app .nm{font-size:11px;color:#c3cfeb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:66px;text-align:center}
 .app .rm{position:absolute;top:-4px;right:8px;width:22px;height:22px;border-radius:50%;background:#e11d48;color:#fff;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2}
 .empty{text-align:center;color:var(--muted);padding:40px 24px;font-size:14px;line-height:1.7}
@@ -111,7 +112,7 @@ window.addEventListener("error", function (e) {
   "use strict";
   var A = window.Android || null;
   var KEY = "gabo_launcher_v2";
-  var view = "home", curMod = null, query = "", editMode = false, ALL = [], state = null;
+  var view = "home", curMod = null, query = "", editMode = false, ALL = [], state = null, ICONS = {};
   function load(){ try{ var s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.modules) return s; }catch(e){} return null; }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
   function loadAll(){
@@ -132,7 +133,10 @@ window.addEventListener("error", function (e) {
   function colorFor(name){ var h=0; for(var i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))%360; return "linear-gradient(135deg,hsl("+h+" 60% 48%),hsl("+((h+35)%360)+" 60% 32%))"; }
   function initial(label){ var p=label.trim().split(/\s+/); var a=(p[0]&&p[0][0])?p[0][0]:"?"; var b=(p[1]&&p[1][0])?p[1][0]:""; return (a+b).toUpperCase(); }
   function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-  function appTile(a){ return '<button class="app" data-action="launch" data-pkg="'+esc(a.pkg)+'"><span class="ic" style="background:'+colorFor(a.label)+'">'+esc(initial(a.label))+'</span><span class="nm">'+esc(a.label)+'</span></button>'; }
+  function iconHtml(a){ if(ICONS[a.pkg]) return '<img class="ic" src="'+ICONS[a.pkg]+'" alt="">'; return '<span class="ic ph" data-ic="'+esc(a.pkg)+'" style="background:'+colorFor(a.label)+'">'+esc(initial(a.label))+'</span>'; }
+  function swapIcon(el,uri){ var img=document.createElement('img'); img.className='ic'; img.src=uri; if(el.parentNode) el.parentNode.replaceChild(img,el); }
+  function loadIcons(){ if(!(A&&A.getIcon)) return; var phs=document.querySelectorAll('.ic.ph[data-ic]'); var i=0; function step(){ var end=Math.min(i+10,phs.length); for(;i<end;i++){ var el=phs[i]; if(!el||!el.parentNode) continue; var pkg=el.getAttribute('data-ic'); if(ICONS[pkg]){ swapIcon(el,ICONS[pkg]); continue; } try{ var uri=A.getIcon(pkg); if(uri){ ICONS[pkg]=uri; swapIcon(el,uri); } }catch(e){} } if(i<phs.length) setTimeout(step,16); } step(); }
+  function appTile(a){ return '<button class="app" data-action="launch" data-pkg="'+esc(a.pkg)+'">'+iconHtml(a)+'<span class="nm">'+esc(a.label)+'</span></button>'; }
   function tick(){ var c=document.getElementById("clock"),d=document.getElementById("date"); if(!c) return; var n=new Date(); var hh=("0"+n.getHours()).slice(-2),mm=("0"+n.getMinutes()).slice(-2); var di=["Dom","Lun","Mar","Mie","Jue","Vie","Sab"],me=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"]; c.textContent=hh+":"+mm; if(d) d.textContent=di[n.getDay()]+", "+n.getDate()+" "+me[n.getMonth()]; }
   function render(){
     var el=document.getElementById("content");
@@ -141,11 +145,11 @@ window.addEventListener("error", function (e) {
     else if(view==="module") el.innerHTML=htmlModule();
     else if(view==="picker") el.innerHTML=htmlPicker();
     else if(view==="custom") el.innerHTML=htmlCustom();
-    window.scrollTo(0,0); bindView(); markNav(); tick();
+    window.scrollTo(0,0); bindView(); markNav(); tick(); loadIcons();
   }
   function markNav(){ var b=document.querySelectorAll("#nav .navbtn"); for(var i=0;i<b.length;i++){ var n=b[i].getAttribute("data-nav"); var on=(n===view)||(view==="module"&&n==="home")||(view==="picker"&&n==="apps"); if(on) b[i].classList.add("on"); else b[i].classList.remove("on"); } }
   function htmlHome(){
-    var c='<header class="top"><div class="brand"><div class="logo">G</div><span>Gabo <b>Launcher</b> <small style="font-size:10px;color:#5a6b8c;font-weight:400">v3</small></span></div><button class="icon-btn" data-action="nav" data-nav="custom">&#9881;</button></header>';
+    var c='<header class="top"><div class="brand"><div class="logo">G</div><span>Gabo <b>Launcher</b> <small style="font-size:10px;color:#5a6b8c;font-weight:400">v4</small></span></div><button class="icon-btn" data-action="nav" data-nav="custom">&#9881;</button></header>';
     c+='<section class="meta"><div class="meta-l"><span class="moon">&#127769;</span><div><div class="big">11&#176;</div><div class="muted">Guanajuato</div></div></div><div class="meta-r"><div class="big" id="clock">--:--</div><div class="muted" id="date">-</div></div></section>';
     c+='<button class="search" data-action="nav" data-nav="apps"><span>&#128269; Buscar apps...</span></button>';
     c+='<div class="row-head"><span>Modulos</span></div><div class="mods">';
@@ -161,12 +165,12 @@ window.addEventListener("error", function (e) {
   function htmlModule(){
     var m=modById(curMod); if(!m){view="home";return htmlHome();}
     var c='<div class="bar"><button class="back" data-action="nav" data-nav="home">&#8249;</button><span class="bar-t">'+esc(m.name)+'</span><button class="bar-btn ghost" data-action="edit">'+(editMode?"Listo":"Editar")+'</button><button class="bar-btn" data-action="add-apps" data-mod="'+m.id+'">+ Agregar</button></div>';
-    var t=m.apps.map(function(p){ var a=byPkg(p); if(!a) return ""; var inner='<span class="ic" style="background:'+colorFor(a.label)+'">'+esc(initial(a.label))+'</span><span class="nm">'+esc(a.label)+'</span>'; if(editMode) return '<div class="app"><button class="rm" data-action="remove" data-mod="'+m.id+'" data-pkg="'+esc(p)+'">&#215;</button>'+inner+'</div>'; return '<button class="app" data-action="launch" data-pkg="'+esc(p)+'">'+inner+'</button>'; }).join("");
+    var t=m.apps.map(function(p){ var a=byPkg(p); if(!a) return ""; var inner=iconHtml(a)+'<span class="nm">'+esc(a.label)+'</span>'; if(editMode) return '<div class="app"><button class="rm" data-action="remove" data-mod="'+m.id+'" data-pkg="'+esc(p)+'">&#215;</button>'+inner+'</div>'; return '<button class="app" data-action="launch" data-pkg="'+esc(p)+'">'+inner+'</button>'; }).join("");
     if(!m.apps.length) c+='<div class="empty">Este modulo esta vacio.<br>Toca "+ Agregar" para poner tus apps aqui.<button class="big-btn" data-action="add-apps" data-mod="'+m.id+'">+ Agregar apps</button></div>';
     else c+='<div class="apps-grid">'+t+'</div>';
     return c;
   }
-  function pickerListHtml(){ var m=modById(curMod); if(!m) return ""; var q=query.trim().toLowerCase(); var l=q?ALL.filter(function(a){return a.label.toLowerCase().indexOf(q)>=0;}):ALL; return l.map(function(a){ var on=m.apps.indexOf(a.pkg)>=0; return '<button class="pick" data-action="toggle" data-mod="'+m.id+'" data-pkg="'+esc(a.pkg)+'"><span class="ic" style="background:'+colorFor(a.label)+'">'+esc(initial(a.label))+'</span><span class="nm">'+esc(a.label)+'</span><span class="chk'+(on?" on":"")+'">'+(on?"&#10003;":"+")+'</span></button>'; }).join(""); }
+  function pickerListHtml(){ var m=modById(curMod); if(!m) return ""; var q=query.trim().toLowerCase(); var l=q?ALL.filter(function(a){return a.label.toLowerCase().indexOf(q)>=0;}):ALL; return l.map(function(a){ var on=m.apps.indexOf(a.pkg)>=0; return '<button class="pick" data-action="toggle" data-mod="'+m.id+'" data-pkg="'+esc(a.pkg)+'">'+iconHtml(a)+'<span class="nm">'+esc(a.label)+'</span><span class="chk'+(on?" on":"")+'">'+(on?"&#10003;":"+")+'</span></button>'; }).join(""); }
   function htmlPicker(){ var m=modById(curMod); if(!m){view="home";return htmlHome();} return '<div class="bar"><button class="back" data-action="nav" data-nav="module">&#8249;</button><span class="bar-t">Agregar a '+esc(m.name)+'</span><button class="bar-btn" data-action="nav" data-nav="module">Listo</button></div><div class="search"><input id="q" placeholder="&#128269;  Buscar app..." value="'+esc(query)+'"></div><div class="plist" id="plist">'+pickerListHtml()+'</div>'; }
   function htmlCustom(){
     var c='<div class="bar"><button class="back" data-action="nav" data-nav="home">&#8249;</button><span class="bar-t">Personalizar</span></div><div class="sec">Fondo</div><div class="bgs">';
